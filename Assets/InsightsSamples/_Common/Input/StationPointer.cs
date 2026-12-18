@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace InsightsSamples.Common
 {
@@ -13,8 +15,12 @@ namespace InsightsSamples.Common
         private StationInteractable _hovered;
         private StationDraggable _dragging;
         private InputAction _press;
-        private Vector2? _pressedAt;
+        // A slow frame can hold more than one press, such as a fast double tap during a hitch: each one counts.
+        private readonly Queue<(Vector2 position, double time)> _presses = new Queue<(Vector2, double)>();
         private bool _released;
+        private StationInteractable _lastActivated;
+        private double _lastActivationStarted = double.NegativeInfinity;
+        private double _lastActivationEnded = double.NegativeInfinity;
 
         private void OnEnable()
         {
@@ -39,12 +45,11 @@ namespace InsightsSamples.Common
         {
             var pointer = Pointer.current;
             var camera = Camera.main;
-            var pressedAt = _pressedAt;
             var released = _released;
-            _pressedAt = null;
             _released = false;
             if (pointer == null || camera == null || ShellSignals.SdkPromptOpen)
             {
+                _presses.Clear();
                 SetHovered(null);
                 EndDrag();
                 return;
@@ -53,31 +58,49 @@ namespace InsightsSamples.Common
             var position = pointer.position.ReadValue();
             if (_dragging != null)
             {
+                _presses.Clear();
                 _dragging.DragTo(camera.ScreenPointToRay(position));
                 if (released) EndDrag();
                 return;
             }
 
             SetHovered(TargetAt(camera, position)?.GetComponent<StationInteractable>());
-            if (!pressedAt.HasValue) return;
+            while (_presses.Count > 0)
+            {
+                var (pressedAt, pressTime) = _presses.Dequeue();
+                var target = TargetAt(camera, pressedAt);
+                var draggable = target != null ? target.GetComponent<StationDraggable>() : null;
+                if (draggable != null && draggable.Interactable)
+                {
+                    _presses.Clear();
+                    _dragging = draggable;
+                    draggable.BeginDrag(camera.ScreenPointToRay(pressedAt));
+                    if (released) EndDrag();
+                    return;
+                }
+                if (target != null) Activate(target.GetComponent<StationInteractable>(), pressTime);
+            }
+        }
 
-            var target = TargetAt(camera, pressedAt.Value);
-            var draggable = target != null ? target.GetComponent<StationDraggable>() : null;
-            if (draggable != null && draggable.Interactable)
-            {
-                _dragging = draggable;
-                draggable.BeginDrag(camera.ScreenPointToRay(pressedAt.Value));
-                if (released) EndDrag();
-            }
-            else if (target != null)
-            {
-                target.GetComponent<StationInteractable>()?.Activate();
-            }
+        private void Activate(StationInteractable interactable, double pressTime)
+        {
+            if (interactable == null) return;
+            // An activation that ends a session can hold the main thread while the SDK sends what's queued, and presses
+            // made meanwhile arrive once it returns. One on the same prop made during that activation means "nothing
+            // happened yet", not "again". A press made before it started, such as a fast second tap on a keypad key, still
+            // counts.
+            if (interactable == _lastActivated && pressTime >= _lastActivationStarted && pressTime <= _lastActivationEnded)
+                return;
+            _lastActivationStarted = InputState.currentTime;
+            interactable.Activate();
+            _lastActivated = interactable;
+            _lastActivationEnded = InputState.currentTime;
         }
 
         private void HandlePress(InputAction.CallbackContext context)
         {
-            if (context.control.device is Pointer pointer) _pressedAt = pointer.position.ReadValue();
+            if (context.control.device is Pointer pointer)
+                _presses.Enqueue((pointer.position.ReadValue(), context.time));
         }
 
         private void HandleRelease(InputAction.CallbackContext context) => _released = true;

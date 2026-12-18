@@ -564,6 +564,15 @@ namespace InsightsSamples.Common
             if (Object.FindFirstObjectByType<EventSystem>() != null) return;
             var go = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             if (persistentParent != null) go.transform.SetParent(persistentParent, false);
+            // A press that moves pixelDragThreshold pixels becomes a drag, and a drag that starts on a button in a scroll
+            // view drops the click. A fingertip, or a controller ray on a headset's app panel, moves further than Unity's
+            // 10 px while pressing.
+            if (Application.isMobilePlatform)
+            {
+                var eventSystem = go.GetComponent<EventSystem>();
+                eventSystem.pixelDragThreshold = Mathf.Max(eventSystem.pixelDragThreshold,
+                    Mathf.RoundToInt(Mathf.Min(Screen.width, Screen.height) * 0.03f));
+            }
         }
 
         public static Color FromHex(uint rgb) =>

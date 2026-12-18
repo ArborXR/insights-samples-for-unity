@@ -137,7 +137,7 @@ namespace InsightsSamples.ModuleTargets
         {
             if (_station != null) _station.ShowAllDone();
             // The assigned sequence is done: a fresh session for whoever's next. End this one first so the last
-            // module's result is sent (sample 15): StartNewSession alone discards anything not yet sent.
+            // module's result is sent (sample 15): in a browser, StartNewSession alone drops anything not yet sent.
             Abxr.EndSession();
             ShellSignals.ReportSessionEnded();
             Abxr.StartNewSession();

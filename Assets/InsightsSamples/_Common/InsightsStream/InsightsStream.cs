@@ -402,6 +402,12 @@ namespace InsightsSamples.Stream
             AbxrObserver.DropReason.NotAuthenticated => "Not kept: needs sign-in",
             AbxrObserver.DropReason.NoUser => "Not kept: needs a signed-in user",
             AbxrObserver.DropReason.SessionEnded => "Dropped: the session ended first",
+            AbxrObserver.DropReason.Cleared => "Dropped: queue or pairing cleared",
+            AbxrObserver.DropReason.Revoked => "Dropped: pairing revoked",
+            AbxrObserver.DropReason.Retention => "Dropped: over the offline limits",
+            AbxrObserver.DropReason.Rejected => "Dropped: refused by the backend",
+            AbxrObserver.DropReason.IdentityChanged => "Dropped: can't be signed in again",
+            AbxrObserver.DropReason.TelemetryOff => "Not recorded: telemetry is off",
             _ => "Dropped",
         };
 

@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ed8d592803d6492b8f1f0ac1555a1ea, type: 3}
+  m_Name: OfflineCapture
+  m_EditorClassIdentifier: InsightsSamples.Common::InsightsSamples.Common.SampleInfo
+  id: 20-offline-capture
+  number: 20
+  title: Offline capture
+  series: Sessions & courses
+  icon: cloud-off
+  scenario: Shared headset at a site with no Wi-Fi
+  realWorld: "A quarry's training trailer has no Wi-Fi. Operators take turns on one headset for their pre-shift check, and each check must reach Insights under the right operator once the headset is back on the depot network."
+  teaches: GetUploadStatus, OnUploadStatusChanged, GetPendingUploadCount, ClearQueuedData
+  sceneName: OfflineCapture
+  appWidePrefab: {fileID: 0}
+  whatThisShows: On Android, headsets, and desktop, the SDK keeps every session on
+    disk until it uploads, offline included. Show what's waiting with the upload
+    status, name each operator in a session of their own, and clear the queue to
+    reset a shared headset. Browser builds stay online-only.
+  tryThis:
+  - 'Turn the network off (airplane mode on a headset), badge in as Ana and run the
+    check, then hand over to Ben: the upload queue counts both sessions.'
+  - 'Offline, Last check can''t read storage: the console says so and saves no default
+    over it.'
+  - 'Turn the network back on: once the headset signs in, the queue drains and both
+    operators'' sessions reach Insights with their names.'
+  - End of shift says whether it's safe to switch off. Clear queued data deletes what's
+    waiting, after a second press.
+  watchFor:
+  - 'Offline, rows stay Queued: they turn Sent once the device is back online and
+    signed in.'
+  - An assessment start and complete, and a StorageSetEntry row, per check.
+  - 'After Clear queued data, the rows still waiting show Dropped: queue or pairing
+    cleared.'
+  lessonScript: OfflineCaptureSample.cs
+  lessonScriptLine: 59
+  dashboardNotes:
+  - methodPrefix: EventAssessment
+    nameSuffix: haul_truck_preshift_check
+    note: 'Assessment results per operator, each in a session of their own'
+  - methodPrefix: Storage
+    note: 'Storage: app data per learner, not an analytics record'
+  expectedOnPass:
+  - method: EventAssessmentStart
+    name: haul_truck_preshift_check
+    count: 2
+    atLeast: 0
+    status: 
+  - method: EventAssessmentComplete
+    name: haul_truck_preshift_check
+    count: 2
+    atLeast: 0
+    status: Pass
+  - method: StorageSetEntry
+    name: last_preshift_check
+    count: 2
+    atLeast: 0
+    status: 
+  expectedOnFail:
+  - method: EventAssessmentStart
+    name: haul_truck_preshift_check
+    count: 2
+    atLeast: 0
+    status: 
+  - method: EventAssessmentComplete
+    name: haul_truck_preshift_check
+    count: 1
+    atLeast: 0
+    status: Pass
+  - method: EventAssessmentComplete
+    name: haul_truck_preshift_check
+    count: 1
+    atLeast: 0
+    status: Fail
+  - method: StorageSetEntry
+    name: last_preshift_check
+    count: 2
+    atLeast: 0
+    status: 

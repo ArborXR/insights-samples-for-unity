@@ -32,10 +32,13 @@ namespace InsightsSamples.UserData
                 ["first_name"] = employee.FirstName,
                 ["site_id"] = employee.SiteId,
             };
-            // SetUserData syncs by signing in again in the background, so it needs a signed-in session, and it's
-            // ignored (with an SDK warning) while a sign-in or an earlier SetUserData sync is still running. If you
-            // also start a new session for this learner, call StartNewSession() first and SetUserData once
-            // OnAuthCompleted reports success (sample 15): a new session clears user data.
+            // SetUserData syncs by signing in again in the background. While the session is still signing in (the
+            // device's sign-in is out or retrying offline, or a sign-in prompt is open), the SDK keeps it and syncs
+            // it once the session signs in. It's ignored (with an SDK warning) when signed out, while an earlier
+            // sync is running, and before the first sign-in has started (at launch, or straight after
+            // StartAuthentication()); in that last case, set it once OnAuthCompleted reports success. If you also
+            // start a new session for this learner, call StartNewSession() first and SetUserData straight after it
+            // (sample 20): a new session starts with no user data.
             Abxr.SetUserData(employee.Id, userData);
             station.Welcome(employee);
         }

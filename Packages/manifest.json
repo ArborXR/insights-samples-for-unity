@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "com.arborxr.unity": "https://github.com/ArborXR/abxrlib-for-unity.git#197f70d2e95886727ddebab38ade4cc2d6b336b8",
+    "com.arborxr.unity": "https://github.com/ArborXR/abxrlib-for-unity.git#90dd5c17abb052fe94ae4b6197dc6386ff8b5b10",
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.1.2",
     "com.unity.ide.rider": "3.0.37",
     "com.unity.ide.visualstudio": "2.0.23",

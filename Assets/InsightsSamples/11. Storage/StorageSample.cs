@@ -46,7 +46,8 @@ namespace InsightsSamples.Storage
         private Abxr.StorageScope ChooseScope()
         {
             var scope = Abxr.GetUserId() != null ? Abxr.StorageScope.User : Abxr.StorageScope.Device;
-            // GetUserData() is null until sign-in succeeds, and storage keeps and reads nothing before then.
+            // GetUserData() is null until sign-in succeeds. Storage reads nothing before then, and keeps only writes made
+            // while a sign-in is under way, which upload with the session.
             station.ShowStorage(Abxr.GetUserData() != null, scope == Abxr.StorageScope.User);
             return scope;
         }

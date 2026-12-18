@@ -112,7 +112,7 @@ namespace InsightsSamples.Storage
         }
 
         private string StorageLine() =>
-            !_signedIn ? "Not signed in: progress isn't saved or read."
+            !_signedIn ? "Not signed in: nothing to read; saves are kept only while signing in."
             : _followsLearner ? "Saved for this learner: it follows them to any headset."
             : "Signed in without a user: saved to this device.";
 
