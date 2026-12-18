@@ -32,6 +32,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 99fa25e23c7ae43c1b034fb1ebdb1f66, type: 2}
   - {fileID: 11400000, guid: 361eeca21e08439382737a3851ec24cb, type: 2}
   - {fileID: 11400000, guid: 04cb7e86586a047dd9349a60796874b0, type: 2}
+  - {fileID: 11400000, guid: 230293f5ad9447cfbbdf8dca856fa180, type: 2}
   series:
   - name: Getting connected
     icon: plug-zap

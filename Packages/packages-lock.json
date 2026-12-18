@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "com.arborxr.unity": {
-      "version": "https://github.com/ArborXR/abxrlib-for-unity.git#197f70d2e95886727ddebab38ade4cc2d6b336b8",
+      "version": "https://github.com/ArborXR/abxrlib-for-unity.git#90dd5c17abb052fe94ae4b6197dc6386ff8b5b10",
       "depth": 0,
       "source": "git",
       "dependencies": {
@@ -9,7 +9,7 @@
         "com.unity.nuget.newtonsoft-json": "3.2.1",
         "com.unity.test-framework": "1.1.33"
       },
-      "hash": "197f70d2e95886727ddebab38ade4cc2d6b336b8"
+      "hash": "90dd5c17abb052fe94ae4b6197dc6386ff8b5b10"
     },
     "com.coplaydev.unity-mcp": {
       "version": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.1.2",

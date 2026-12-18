@@ -52,6 +52,8 @@ MonoBehaviour:
   pruneSentItemsOlderThanHours: 12
   maximumCachedItems: 1024
   retainLocalAfterSent: 0
+  offlineRetentionDays: 30
+  offlineDiskBudgetMB: 50
   enableArborInsightsClient: 1
   enableArborMdmClient: 1
   enableLearnerLauncherMode: 0

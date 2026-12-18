@@ -28,7 +28,8 @@ MonoBehaviour:
   tryThis:
   - Tap Sam's badge (E-1042) to set the user data, then click Check user data.
   - 'Tap the visitor badge: no user data is set.'
-  - SetUserData needs a signed-in session. Sign in (sample 01) to see it sync.
+  - SetUserData needs a session that's signed in or signing in. Sign in (sample 01)
+    to see it sync.
   watchFor:
   - SetUserData makes no record. Once the SDK has signed in again, an OnUserDataSyncCompleted
     row (System filter).

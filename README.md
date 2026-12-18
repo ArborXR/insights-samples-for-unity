@@ -4,13 +4,13 @@ Small, numbered Unity samples that each teach one feature of the
 [AbxrLib SDK for Unity](https://github.com/ArborXR/abxrlib-for-unity) (ArborXR Insights) in an
 enterprise training scenario, and show exactly what each call sends to Insights.
 
-> **Status:** samples 01–19 are built and run in WebGL and on Android. Quest builds are next. See
+> **Status:** samples 01–20 are built and run in WebGL and on Android. Quest builds are next. See
 > [CONTRIBUTING.md](CONTRIBUTING.md) for how the samples are put together.
 
 ## Quick start
 
 1. Clone this repository. Unity fetches [`abxrlib-for-unity`](https://github.com/ArborXR/abxrlib-for-unity) from
-   GitHub, pinned in `Packages/manifest.json` to an unreleased 3.0 commit until it ships.
+   GitHub, pinned in `Packages/manifest.json` to its 3.1.0 release.
 2. Open this project in Unity **6000.2.6f2**, with WebGL Build Support for browser builds (and Android Build
    Support for Android and Quest builds).
 3. Open `Assets/InsightsSamples/_Common/Shell/Launch.unity` for the sample browser, or open any sample's scene
@@ -61,6 +61,7 @@ assessment, which sample 02 teaches.
 | 17 | Exit poll | `PollUser` | Confidence rating after training | [ExitPollSample.cs](Assets/InsightsSamples/17.%20ExitPoll/ExitPollSample.cs) |
 | 18 | Passcode pairing | `OnPairingStateChanged`, `StartPairing`, `ClearPairing` | Front-desk device setup | [PairingSample.cs](Assets/InsightsSamples/18.%20Pairing/PairingSample.cs) |
 | 19 | Custom sign-in UI | `OnInputRequested`, `OnInputSubmitted`, `CancelPairing` | Branded sign-in panel | [CustomSignInUISample.cs](Assets/InsightsSamples/19.%20CustomSignInUI/CustomSignInUISample.cs) |
+| 20 | Offline capture | `GetUploadStatus`, `OnUploadStatusChanged`, `GetPendingUploadCount`, `ClearQueuedData` | Shared headset at a site with no Wi-Fi | [OfflineCaptureSample.cs](Assets/InsightsSamples/20.%20OfflineCapture/OfflineCaptureSample.cs) |
 
 Samples 18 and 19 are for devices without ArborXR MDM. A device ArborXR manages already knows its organization,
 so it signs in (sample 01) without pairing.
@@ -83,13 +84,18 @@ token (**Insights Hub → Pairing Passcodes**); sample 18 shows how. See the SDK
 ## When records are sent
 
 The SDK queues each record and sends them in batches: every **Send Next Batch Wait** (30 s by default), or as soon
-as **Data Entries Per Send Attempt** (32) are waiting. That's why a Stream row can stay queued (a grey dot) for up to half a
-minute. Both are under **Network Configuration** in **Analytics for XR → Configuration**, next to the retry
-settings (**Send Retries On Failure**, **Send Retry Interval**) and **Maximum Cached Items** (1024), past which new
-records are dropped (`Dropped: queue full`). After sign-in, the app's configuration from ArborXR can override any
-of them. The samples keep the SDK's defaults, so the timing you see is the timing your app gets. On Android with
-the Insights device service (`app.xrdi.client`) installed, the service sends them instead and reports no result,
-so those rows stay queued.
+as **Data Entries Per Send Attempt** (32) are waiting. That's why a Stream row can stay queued (a grey dot) for up
+to half a minute. Both are under **Network Configuration** in **Analytics for XR → Configuration**, next to the
+retry settings (**Send Retries On Failure**, **Send Retry Interval**) and **Maximum Cached Items** (1024), which
+caps the queue in a browser: past it, new records are dropped (`Dropped: queue full`). After sign-in, the app's
+configuration from ArborXR can override any of them. The samples keep the SDK's defaults, so the timing you see is
+the timing your app gets. On Android with the Insights device service (`app.xrdi.client`) installed, the service
+sends them instead and reports no result, so those rows stay queued.
+
+A batch that can't be sent (offline, a timeout, a server error) stays queued and is tried again, so a row can show
+`Send failed` and later `Sent`. On Android, headsets, and desktop, the SDK keeps what it hasn't sent on disk,
+grouped by session, within an offline disk budget rather than Maximum Cached Items, and a session that ended offline
+uploads as itself once the device is online (sample 20). WebGL keeps nothing offline.
 
 ## Building for the browser
 

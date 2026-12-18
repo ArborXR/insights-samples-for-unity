@@ -35,7 +35,7 @@ Sign-in applies to the whole app, so the shell creates this lesson at launch. Th
 live state, with a button to sign in again (`StartAuthentication`).
 
 Ending a session raises no `OnAuthCompleted`, so the lesson stops showing "Signed in" itself: the samples that
-end one (`EndSession` in 15, 16, and 19; `ClearPairing` in 18) tell it through the shell.
+end one (`EndSession` in 15, 16, 19, and 20; `ClearPairing` in 18) tell it through the shell.
 
 **Run sample** signs in again, and the device decides the result: neither a pass nor a fail can be forced.
 
@@ -183,12 +183,14 @@ Scenario: an employee badge at a shared-headset cart.
 `first_name` and `site_id`. Identity lives in userData, never in event metadata: every record in the session is
 tied to the user.
 
-- `SetUserData` syncs by signing in again in the background, so it needs a signed-in session. Signed out, the
-  SDK ignores it.
+- `SetUserData` syncs by signing in again in the background. While the session is still signing in, a sign-in
+  prompt included, the SDK keeps it and syncs it once the session signs in. The SDK ignores it when signed out,
+  while an earlier sync is running, and before the first sign-in has started (at launch, or straight after
+  `StartAuthentication()`); in that last case, set it once `OnAuthCompleted` reports success.
 - **Check user data** shows `GetUserId()` and `GetUserData()`: a copy of the user data from the last sign-in, or
   null when signed out.
-- If the app also starts a new session for the learner, call `StartNewSession()` first and `SetUserData` once
-  `OnAuthCompleted` reports success (sample 15). A new session clears user data.
+- If the app also starts a new session for the learner, call `StartNewSession()` first and `SetUserData` straight
+  after it (sample 20). A new session starts with no user data.
 
 **Watch the Stream for:** an `OnUserDataSyncCompleted` row once the SDK has signed in again (System filter).
 `SetUserData` makes no record of its own.
@@ -286,7 +288,7 @@ the shell creates `SessionLifecycleSample` at launch.
   isn't failing.
 - **Hand to next trainee** calls `EndSession()`, then `StartNewSession()`. `EndSession` completes anything still
   open with the `OnQuit` values (and `auto_closed=true`) and sends what's queued. `StartNewSession` on its own
-  would discard anything not yet sent.
+  would leave the drill open, and in a browser drop anything not yet sent.
 - **End session** calls `EndSession()` alone; the headset stays signed out until `StartNewSession` or
   `StartAuthentication`.
 - It subscribes to `OnHeadsetPutOnNewSession`: on an XR headset, when the headset comes off and goes back on,
@@ -420,3 +422,70 @@ needs a real passcode or PIN, so it waits for you to enter one.
 and answers aren't records; the panel shows them. **Sign in again** ends the session first, as in sample 15, so
 it also records what `EndSession` closes, such as the SDK's `DEFAULT` assessment (`Incomplete`).
 **In the dashboard:** nothing directly; sign-in starts the session the other samples' records belong to.
+
+## 20 · Offline capture
+
+Scenario: a quarry's training trailer with no Wi-Fi. Haul-truck operators take turns on one headset for their
+pre-shift check, and the headset only gets a connection back at the depot. Uses assessments (02), user data (10),
+storage (11), and the hand-over from sample 15.
+
+On Android, headsets, and desktop, the SDK keeps everything it records in files in the app's private storage,
+grouped by session, until the backend accepts it. A session that ends offline is signed in again as itself and
+uploaded once the device is online and has signed in, without waiting for anyone's PIN or email. WebGL stays
+online-only: in a browser the upload board says so and its buttons are off, and the rest of the sample works as it
+does online. On Android with the Insights device service (`app.xrdi.client`) installed, the service keeps and sends
+records itself: the upload status reports nothing waiting, `ClearQueuedData()` has nothing to clear, and a storage
+write made before sign-in isn't kept.
+
+`OfflineCaptureSample`:
+
+- Shows what's waiting on the cart's upload board: `GetUploadStatus()` when the sample opens, then
+  `OnUploadStatusChanged`, which fires about once a second while records are recorded or sent, and at once when
+  everything has uploaded. `UploadStatus` has the records and sessions waiting (`PendingRecords`,
+  `PendingSessions`, `AllUploaded`) and the records uploaded since launch (`UploadedRecords`).
+- **End of shift** checks `GetPendingUploadCount()`: anything still waiting needs a connection before the headset
+  is switched off for good.
+- Badging in hands the headset over as in sample 15: `EndSession()`, then `StartNewSession()`, then
+  `SetUserData(...)` for the operator straight away. Until the new session signs in (offline, that waits for a
+  connection), the SDK keeps the user data with the session, and sends it just after sign-in or with the session
+  when it uploads, so each operator's records reach Insights under their own name. For the session in progress,
+  `OnUserDataSyncCompleted` reports when it's sent, and the console shows it. Badging in the operator already on
+  shift keeps their session while it's signed in or still signing in, so pressing twice doesn't leave an empty one.
+  After a sign-in that ended (the credentials refused, say), badging in again starts a new session, which signs in
+  again.
+- Each check is an assessment, `haul_truck_preshift_check`, and saves `last_preshift_check` with
+  `StorageSetEntry(..., StorageScope.User, StoragePolicy.KeepLatest)`. Offline, the write waits with the session
+  and uploads with it, and a `KeepLatest` entry that uploads late never replaces one saved since.
+- **Last check** reads it back with `StorageGetEntry`. Reading needs a connection: offline the callback gets
+  null, which doesn't mean nothing is saved. The console says it can't tell, and never writes a default over it,
+  since the default would upload later as the newest value.
+- **Clear queued data** calls `ClearQueuedData()` after a second press. It deletes every record not yet uploaded,
+  from every session, this one included, without ending the session or unpairing. Use it to reset a shared headset
+  after a demo or a test run.
+
+Signing in offline depends on the org's sign-in. When its last config asked for an email or text sign-in, the SDK
+asks anyway, reports `OnAuthCompleted(true)` once it's answered, and sends the answer once online. A PIN needs a
+connection: offline, `OnAuthCompleted(false, "A connection is needed to sign in with a PIN.")` fires and the PIN pad
+appears once the device is online. Sessions that ended earlier upload without waiting for it; the session in
+progress uploads once someone signs in there. The console shows the latest result. Either way the session keeps
+recording. A session handed over before anyone answered its prompt still uploads, under the operator the app
+named; with no user data, it would show as Anonymous. Only a PIN sign-in links a session to an LMS, so a session
+that starts offline never reports to one.
+
+The SDK keeps queued data for `offlineRetentionDays` (30 by default, up to 90) within `offlineDiskBudgetMB` (50),
+both in `Assets/Resources/AbxrLib.asset`. Over the budget, telemetry goes first (the oldest session's first, the
+session in progress's last), then whole sessions, oldest first. The session in progress keeps the rest of its
+records; if the queue is still over the budget, new records are dropped (`Dropped: queue full`) until uploads make
+room. Beyond those limits, the SDK deletes queued data when the pairing is revoked or cleared, the app calls
+`ClearQueuedData()`, the backend refuses a record, a user-scope write's session signs in without a user, or a
+session can't be signed in again: refused on three launches, ended before its sign-in started, or recorded for a
+different app, organization, or pairing than the one now online. The Stream gives the reason on each record's row.
+
+**Run sample** badges in both operators and runs both checks; the fail run's second check finds a defect. Run it
+offline to see the queue grow, then reconnect. It never clears the queue.
+
+**Watch the Stream for:** an assessment start and complete and a `StorageSetEntry` row per check, and an
+`OnUserDataSyncCompleted` row (System filter) when the session in progress signs in. Offline, rows stay `Queued`,
+then turn `Sent` once the device is online and signed in. After **Clear queued data**, the rows still waiting show
+`Dropped: queue or pairing cleared`.
+**In the dashboard:** one session per operator, each with its check's result and the operator's name.

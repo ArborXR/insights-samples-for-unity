@@ -68,6 +68,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/InsightsSamples/19. CustomSignInUI/CustomSignInUI.unity
     guid: 382604d256e8a41fd9d656529fae5a41
+  - enabled: 1
+    path: Assets/InsightsSamples/20. OfflineCapture/OfflineCapture.unity
+    guid: 27d49575ecad461dad135125f4395b76
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 11a56811802c246f7b23cf1e6d10702f, type: 2}

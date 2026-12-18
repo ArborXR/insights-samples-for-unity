@@ -38,7 +38,7 @@ MonoBehaviour:
     (AppendHistory).'
   - Reading and removing entries make no record, so they have no row.
   lessonScript: StorageSample.cs
-  lessonScriptLine: 74
+  lessonScriptLine: 75
   dashboardNotes:
   - methodPrefix: Storage
     note: 'Storage: app data per learner or device, not an analytics record'

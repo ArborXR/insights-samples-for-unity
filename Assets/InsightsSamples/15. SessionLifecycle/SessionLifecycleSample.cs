@@ -72,7 +72,8 @@ namespace InsightsSamples.SessionLifecycle
         public void HandToNextTrainee()
         {
             // End this trainee's session first: EndSession completes anything still open with the OnQuit values,
-            // and sends what's queued. StartNewSession alone would discard anything not yet sent.
+            // and sends what's queued. StartNewSession alone would leave the drill open, and in a browser drop
+            // anything not yet sent.
             Abxr.EndSession();
             // OnAuthCompleted doesn't fire for an ended session, so tell the app's sign-in state.
             ShellSignals.ReportSessionEnded();

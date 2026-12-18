@@ -76,7 +76,8 @@ file or CONTRIBUTING.md disagrees with it, the SDK wins.
   PIN or `null` on cancel), `CancelQRScanForAuthInput()`. On Quest, `GetQRScanCameraTexture()` returns
   the camera texture for your own `RawImage`.
 - **`GetUserData()`** returns a copy of the auth response's userData. Session userId is read-only.
-- **`StartNewSession()`** clears pending data and auth state, assigns a new session ID, and re-runs auth.
+- **`StartNewSession()`** seals the session in progress, clears auth state, assigns a new session ID, and re-runs
+  auth. The sealed session's unsent records stay on disk and upload as that session once online; WebGL drops them.
   **`EndSession()`** ends without restarting.
 - **Quit / EndSession auto-close:** any open assessment, objective, or interaction is completed with
   meta `quit_reason=application_quit` and `auto_closed=true`. Override recorded values with the
